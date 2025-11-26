@@ -5,6 +5,8 @@ namespace App\Controller;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 class HomeController extends AbstractController
 {
@@ -58,4 +60,17 @@ class HomeController extends AbstractController
             'pageTitle' => $pageTitle,
         ]);
     }
+    #[Route('/news/{id}', name: 'news_detail')]
+    public function newsDetail(int $id = null, HttpClientInterface $httpClient): Response
+    {
+        $url = 'http://127.0.0.1:8001/api/news/'.$id;
+        $response = $httpClient->request('GET', $url);
+
+        $data = $response->toArray();
+
+        return $this->render('news/detail.html.twig', [
+            'news' => $data,
+        ]);
+    }
 }
+
